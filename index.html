@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصاريفي</title>
+<meta name="description" content="مصاريف الشهر: القبض، المصروف، والفاضل.">
+<meta name="theme-color" content="#F7F4ED">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">مصاريفي<span class="brand-dot"></span></div>
+    <div class="monthpill">
+      <button class="nav" id="prevM" type="button" aria-label="الشهر اللي فات">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="monthLabel">—</span>
+      <button class="nav" id="nextM" type="button" aria-label="الشهر الجاي">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <button class="share-top" id="shareTop" type="button" aria-label="شارك الشهر كصورة">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <section class="view" id="v-month">
+    <section class="ledger">
+      <div class="ledger-head">
+        <span class="k">القبض</span>
+        <button class="edit" id="editSalary" type="button">تعديل</button>
+      </div>
+      <div class="salary" id="salaryRow">
+        <span class="n" id="salaryValue">—</span>
+        <span class="u">ج.م</span>
+      </div>
+      <p class="hint" id="salaryHint">اضغط هنا واكتب القبض بتاع الشهر</p>
+      <div class="split">
+        <div class="cell"><span class="k">المصروف</span><span class="v" id="spent">0</span></div>
+        <div class="cell" id="leftCell"><span class="k">الفاضل</span><span class="v" id="left">0</span></div>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="trackline"><span id="pct">لسه مفيش مصاريف</span></div>
+      <p class="upcoming" id="upcoming" hidden></p>
+    </section>
+
+    <button class="alert" id="alert" type="button" hidden>
+      <span class="alert-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 8v5m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
+      <span class="alert-txt" id="alertTxt"></span>
+      <span class="alert-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+
+
+    <form class="quick" id="quickForm" autocomplete="off">
+      <button class="qbtn mic" id="quickMic" type="button" aria-label="اتكلم بدل ما تكتب">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <input id="quickInput" type="text" placeholder="اكتب مصروفك… كهربا ٤٢٠" enterkeyhint="done" aria-label="اكتب مصروف بجملة واحدة">
+      <button class="qbtn go" id="quickGo" type="submit" aria-label="سجّل المصروف">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <p class="quick-hint" id="quickHint"></p>
+
+    <section class="sect" id="upSect" hidden>
+      <div class="sect-head"><h2>جاي الشهر ده</h2><span class="count" id="upCount"></span></div>
+      <div class="card" id="upList"></div>
+    </section>
+
+    <section class="sect">
+      <div class="sect-head"><h2>المصاريف</h2><span class="count" id="count"></span></div>
+      <div id="days"></div>
+      <div class="empty" id="empty" hidden>
+        <svg class="empty-art" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+          <rect x="14" y="8" width="36" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M22 22h20M22 30h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="43" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p class="empty-t">لسه مفيش حاجة متسجلة الشهر ده</p>
+        <p class="empty-s">ابدأ بأول مصروف: البيت، الكهرباء، الإنترنت…</p>
+      </div>
+    </section>
+
+    <button class="ghost" id="exportBtn" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      صدّر الشهر كصورة
+    </button>
+  </section>
+
+  <section class="view" id="v-chart" hidden>
+    <div class="page-head">
+      <h1>فلوسك رايحة فين</h1>
+      <p class="sub" id="chartSub"></p>
+    </div>
+    <div class="chart-card" id="chartCard">
+      <div class="donut-wrap">
+        <svg id="donut" viewBox="0 0 140 140" aria-hidden="true"></svg>
+        <div class="donut-center">
+          <span class="dc-k">المصروف</span>
+          <span class="dc-v" id="donutTotal">0</span>
+          <span class="dc-u">ج.م</span>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="empty" id="chartEmpty" hidden>
+      <p class="empty-t">مفيش مصاريف الشهر ده</p>
+      <p class="empty-s">سجّل مصروف واحد على الأقل عشان تشوف التوزيع.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-compare" hidden>
+    <div class="page-head">
+      <h1>الشهر ده والشهور اللي فاتت</h1>
+      <p class="sub" id="cmpSub"></p>
+    </div>
+    <div class="chart-card" id="barsCard">
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="empty" id="cmpEmpty" hidden>
+      <p class="empty-t">لسه مفيش شهور متسجلة</p>
+      <p class="empty-s">أول ما تسجّل مصاريف، هتلاقي هنا مقارنة بالشهور اللي فاتت.</p>
+    </div>
+    <div class="cmp-list" id="cmpList"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-view="month" class="on">الشهر</button>
+  <button type="button" data-view="chart">التحليل</button>
+  <button type="button" data-view="compare">المقارنة</button>
+</nav>
+
+<button class="fab" id="fab" type="button"><span class="plus" aria-hidden="true">+</span> مصروف</button>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="itemTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="itemTitle">مصروف جديد</h2>
+  <form id="itemForm" autocomplete="off" novalidate>
+    <div class="field">
+      <span class="lbl">التصنيف</span>
+      <div class="catrow" id="catRow"></div>
+    </div>
+    <label class="field">
+      <span class="lbl">اسم المصروف</span>
+      <span class="with-mic">
+        <input id="fName" type="text" placeholder="مصاريف البيت" enterkeyhint="next">
+        <button class="mic-inline" id="nameMic" type="button" aria-label="اتكلم بدل ما تكتب">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </span>
+    </label>
+    <label class="field">
+      <span class="lbl">المبلغ</span>
+      <div class="money">
+        <input id="fAmount" type="text" inputmode="decimal" placeholder="0" enterkeyhint="done">
+        <span class="cur">ج.م</span>
+      </div>
+    </label>
+    <div class="field">
+      <span class="lbl">التاريخ</span>
+      <div class="date-field" id="dateField">
+        <span class="date-val" id="fDateRead"></span>
+        <span class="date-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><rect x="3.5" y="5" width="17" height="15.5" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <input id="fDate" type="date" required aria-label="تاريخ المصروف">
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl">النوع</span>
+      <div class="seg" id="seg" role="group" aria-label="نوع المصروف">
+        <button type="button" data-kind="variable" class="on">متغير</button>
+        <button type="button" data-kind="fixed">ثابت</button>
+      </div>
+      <p class="field-note">المتغير بيتغير كل شهر. الثابت بيمشي بمعاد، وهتلاقي تنبيه قبله.</p>
+    </div>
+    <div class="switch-row" id="repeatRow" hidden>
+      <div class="switch-txt">
+        <span class="switch-t">يتكرر كل شهر</span>
+        <span class="switch-s" id="repeatNote">هيتسجل لوحده في نفس اليوم من كل شهر.</span>
+      </div>
+      <button type="button" class="switch" id="repeatSwitch" role="switch" aria-checked="true" aria-label="يتكرر كل شهر"><span></span></button>
+    </div>
+    <button class="primary" id="saveBtn" type="submit">حفظ</button>
+    <button class="danger" id="delBtn" type="button" hidden>حذف المصروف</button>
+  </form>
+</section>
+
+<section class="sheet" id="salarySheet" role="dialog" aria-modal="true" aria-labelledby="salaryTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="salaryTitle">القبض</h2>
+  <p class="sheet-sub" id="salarySub">اكتب رقم القبض، والمصاريف هتتحسب عليه.</p>
+  <form id="salaryForm" autocomplete="off" novalidate>
+    <label class="field">
+      <span class="lbl">قبض الشهر</span>
+      <div class="money">
+        <input id="fSalary" type="text" inputmode="decimal" placeholder="10000" enterkeyhint="done">
+        <span class="cur">ج.م</span>
+      </div>
+    </label>
+    <button class="primary" type="submit">حفظ</button>
+    <button class="danger" id="clearSalary" type="button" hidden>امسح القبض</button>
+  </form>
+</section>
+
+<section class="sheet" id="exportSheet" role="dialog" aria-modal="true" aria-labelledby="exportTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="exportTitle">صدّر الشهر</h2>
+  <p class="sheet-sub" id="exportSub">صورة فيها ملخص الشهر.</p>
+  <div class="export-preview"><img id="exportImg" alt="ملخص الشهر كصورة"></div>
+  <button class="primary" id="shareBtn" type="button">مشاركة الصورة</button>
+  <p class="field-note center" id="exportHint">لو زر المشاركة مش شغال، اضغط مطولاً على الصورة واختار «حفظ في الصور».</p>
+</section>
+
+
+<section class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="quickTitle">راجع قبل ما نسجّل</h2>
+  <p class="sheet-sub" id="quickSub">شوف اللي فهمته، ولو فيه حاجة غلط عدّلها في ثانية.</p>
+  <div class="parsed" id="parsedCard"></div>
+  <button class="primary" id="quickSave" type="button">سجّل المصروف</button>
+  <button class="ghost-btn" id="quickEdit" type="button">عدّل بنفسي</button>
+</section>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="undoBtn">تراجع</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
